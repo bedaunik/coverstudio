@@ -1,0 +1,64 @@
+# Build CoverStudio di GitHub.
+# Tab Actions -> "Build CoverStudio" -> Run workflow -> pilih OS.
+# Default: Windows saja (hemat kuota Actions).
+name: Build CoverStudio
+
+on:
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: "OS yang dibuild"
+        type: choice
+        default: windows
+        options: [windows, all]
+
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      os: ${{ steps.set.outputs.os }}
+    steps:
+      - id: set
+        run: |
+          if [ "${{ inputs.targets }}" = "all" ]; then
+            echo 'os=["windows-latest","macos-latest","ubuntu-22.04"]' >> "$GITHUB_OUTPUT"
+          else
+            echo 'os=["windows-latest"]' >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: matrix
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJson(needs.matrix.outputs.os) }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Linux deps
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-0 libmpv1
+
+      - name: Build (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: build.bat < NUL
+
+      - name: Build (macOS / Linux)
+        if: runner.os != 'Windows'
+        run: bash build.sh
+
+      - name: Cek hasil build
+        shell: bash
+        run: ls -la dist && du -sh dist/*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CoverStudio-${{ runner.os }}
+          path: dist/
+          retention-days: 7

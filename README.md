@@ -1,0 +1,100 @@
+# CoverStudio
+
+Aplikasi desktop (Windows, macOS, Linux) untuk persiapan perform cover lagu:
+
+1. **Input**: link YouTube atau upload file audio/video.
+2. **Instrumen**: vokal dipisahkan dengan model UVR, hasilnya `instrumental.wav` (+ MP3) dan `vocals.wav`.
+3. **Lirik Jepang**: ditulis oleh Whisper. **Model bisa dipilih** di aplikasi.
+4. **Romaji**: dibuat otomatis (cutlet + MeCab) dan **bisa diedit**.
+5. **File lirik**: `lirik.txt`, `lirik_jepang.lrc`, `lirik_romaji.lrc`, `lirik.srt` (Jepang + romaji, sinkron dengan lagu).
+
+Semua diproses **offline di komputer sendiri**. Internet hanya dipakai untuk link YouTube dan untuk mengunduh model satu kali.
+
+## Mode lirik
+
+| Mode | Kapan dipakai |
+|---|---|
+| **AI menulis lirik sendiri** | Tidak punya lirik. Hasilnya perlu dicek, karena nyanyian lebih sulit dari ucapan biasa. |
+| **Tempel lirik resmi** | Paling akurat. Teks dari pengguna, AI hanya menghitung timing tiap baris. |
+| **Instrumen saja** | Cuma butuh file instrumen. |
+
+## Pilihan model
+
+**Whisper (lirik)**, diunduh otomatis saat pertama dipakai:
+
+| Pilihan | Ukuran | Catatan |
+|---|---|---|
+| Small | ~480 MB | Paling ringan, banyak salah untuk lagu Jepang |
+| Medium | ~1,5 GB | Ringan dan cukup layak |
+| **Large-v3 Turbo** (default) | ~1,6 GB | Titik tengah terbaik |
+| Kotoba-Whisper v2 | ~1,5 GB | Khusus bahasa Jepang, layak dibandingkan |
+| Large-v3 | ~3 GB | Paling akurat, paling lambat |
+
+**Pemisah vokal**: MDX-Net Inst HQ 3 (default, ringan), MDX-Net Karaoke 2, atau BS-Roformer (kualitas tertinggi, lambat tanpa GPU).
+
+GPU NVIDIA dipakai otomatis kalau ada. Tanpa GPU tetap jalan di CPU, hanya lebih lama.
+
+Model disimpan di folder data aplikasi:
+- Windows: `%LOCALAPPDATA%\CoverStudio\models`
+- macOS: `~/Library/Application Support/CoverStudio/models`
+- Linux: `~/.local/share/CoverStudio/models`
+
+## Menjalankan dari kode (untuk development)
+
+Butuh Python 3.10–3.12.
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate   |   macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+python main.py
+```
+
+ffmpeg **tidak perlu diinstal manual**. Kalau tidak ada di sistem, dipakai versi bawaan paket `imageio-ffmpeg`.
+
+## Membuat aplikasi siap pakai (.exe / .app)
+
+PyInstaller tidak bisa cross-compile, jadi build harus dilakukan di masing-masing OS:
+
+- **Windows**: jalankan `build.bat`
+- **macOS / Linux**: jalankan `bash build.sh`
+
+Hasilnya ada di folder `dist/CoverStudio`. Folder itulah yang dibagikan (bisa di-zip, atau dibuatkan installer dengan Inno Setup di Windows / `create-dmg` di macOS).
+
+**Build ketiga OS sekaligus tanpa punya ketiga komputernya:** upload proyek ini ke GitHub, buka tab **Actions → Build CoverStudio → Run workflow**. Hasil untuk Windows, macOS, dan Linux bisa diunduh dari halaman run tersebut (workflow ada di `.github/workflows/build.yml`).
+
+### Versi GPU (NVIDIA)
+
+Skrip build memakai torch versi CPU supaya ukurannya kecil (~400–600 MB). Untuk versi GPU:
+ganti baris `pip install torch --index-url .../cpu` dengan `.../cu121`, dan di `requirements.txt` ganti
+`audio-separator[cpu]` menjadi `audio-separator[gpu]`. Ukurannya akan jauh lebih besar (2+ GB).
+
+## yt-dlp
+
+YouTube sering berubah, sehingga yt-dlp perlu rutin diperbarui. Kalau link YouTube tiba-tiba gagal, tekan **Update yt-dlp** di aplikasi. Binary resmi terbaru akan diunduh ke folder data dan dipakai seterusnya.
+
+## Struktur kode
+
+```
+main.py                     titik masuk
+cover_studio/
+  ui.py                     tampilan (Flet)
+  pipeline.py               urutan proses + simpan ulang setelah edit
+  downloader.py             yt-dlp (+ update binary)
+  separator.py              pemisah vokal (python-audio-separator)
+  transcriber.py            faster-whisper, deteksi GPU/CPU
+  aligner.py                mode tempel lirik: cocokkan lirik dengan timing Whisper
+  romaji.py                 Jepang -> romaji
+  exporters.py              TXT / LRC / SRT
+  ffmpeg_setup.py           ffmpeg otomatis di semua OS
+  config.py                 daftar model & folder
+  settings.py               mengingat pilihan terakhir
+```
+
+Menambah model Whisper lain cukup dengan satu baris di `WHISPER_MODELS` (`config.py`). Model apa pun yang berformat CTranslate2 di Hugging Face bisa dipakai.
+
+## Catatan
+
+- Lirik dari AI tidak 100% akurat (tempo cepat, harmoni, ad-lib). Selalu cek sebelum dipakai perform.
+- Kanji dengan bacaan khusus di lagu (mis. 本気 = "maji", 運命 = "sadame") harus dibetulkan manual di kolom romaji.
+- Mengunduh dari YouTube bisa melanggar ToS YouTube. Untuk aplikasi yang dibagikan publik, jadikan upload file sebagai jalur utama.

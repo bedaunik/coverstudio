@@ -1,0 +1,19 @@
+# UI (desktop Windows / macOS / Linux)
+flet[all]>=1.1,<2
+
+# Pemisah vokal (model UVR). Ganti [cpu] dengan [gpu] untuk PC ber-GPU NVIDIA.
+audio-separator[cpu]>=0.49
+
+# Lirik
+faster-whisper>=1.1
+
+# Romaji
+cutlet>=0.5
+fugashi>=1.3
+unidic-lite>=1.0.8
+pykakasi>=2.3
+
+# Input & utilitas
+yt-dlp
+imageio-ffmpeg>=0.5
+platformdirs>=4
