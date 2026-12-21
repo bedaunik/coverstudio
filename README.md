@@ -10,6 +10,18 @@ Aplikasi desktop (Windows, macOS, Linux) untuk persiapan perform cover lagu:
 
 Semua diproses **offline di komputer sendiri**. Internet hanya dipakai untuk link YouTube dan untuk mengunduh model satu kali.
 
+## Cara download & pakai (Windows)
+
+1. Buka halaman **[Releases](../../releases)** dan unduh `CoverStudio-Windows.zip`.
+2. Ekstrak zip-nya, lalu buka folder `CoverStudio` dan jalankan **`CoverStudio.exe`**.
+   Kalau muncul peringatan Windows SmartScreen, klik **More info → Run anyway** (aplikasinya belum ditandatangani secara digital).
+3. Tempel link YouTube atau klik **Pilih file**, pilih model, lalu klik **Proses**.
+4. Pemakaian pertama lebih lama karena model AI diunduh dulu (sekitar 0,5–3 GB, tergantung model yang dipilih). Setelah itu bisa dipakai offline.
+
+Kebutuhan minimum: Windows 10/11 64-bit, RAM 8 GB, ruang kosong ±5 GB. GPU NVIDIA membuat proses jauh lebih cepat, tapi tidak wajib.
+
+> Gunakan hanya lagu yang boleh kamu pakai. Mengunduh dari YouTube menjadi tanggung jawab pengguna dan bisa melanggar Ketentuan Layanan YouTube.
+
 ## Mode lirik
 
 | Mode | Kapan dipakai |
@@ -98,3 +110,7 @@ Menambah model Whisper lain cukup dengan satu baris di `WHISPER_MODELS` (`config
 - Lirik dari AI tidak 100% akurat (tempo cepat, harmoni, ad-lib). Selalu cek sebelum dipakai perform.
 - Kanji dengan bacaan khusus di lagu (mis. 本気 = "maji", 運命 = "sadame") harus dibetulkan manual di kolom romaji.
 - Mengunduh dari YouTube bisa melanggar ToS YouTube. Untuk aplikasi yang dibagikan publik, jadikan upload file sebagai jalur utama.
+
+## Lisensi
+
+GPL-3.0, lihat [LICENSE](LICENSE). Aplikasi ini menyertakan komponen berlisensi GPL (ffmpeg dari imageio-ffmpeg, pykakasi). Model AI punya lisensinya masing-masing: Whisper (MIT), Kotoba-Whisper (Apache-2.0), dan model UVR (lihat proyek [UVR](https://github.com/Anjok07/ultimatevocalremovergui)).
