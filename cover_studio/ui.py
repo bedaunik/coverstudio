@@ -33,8 +33,10 @@ def main(page: ft.Page) -> None:
     settings = load_settings()
     page.title = APP_NAME
     page.theme_mode = ft.ThemeMode.SYSTEM
-    page.theme = ft.Theme(color_scheme_seed=ft.Colors.PINK)
-    page.dark_theme = ft.Theme(color_scheme_seed=ft.Colors.PINK)
+    # font Jepang ikut dibundel supaya kanji/kana tidak jadi kotak di komputer mana pun
+    page.fonts = {"Noto Sans JP": "fonts/NotoSansJP-Regular.ttf"}
+    page.theme = ft.Theme(color_scheme_seed=ft.Colors.PINK, font_family="Noto Sans JP")
+    page.dark_theme = ft.Theme(color_scheme_seed=ft.Colors.PINK, font_family="Noto Sans JP")
     page.padding = 20
     page.scroll = ft.ScrollMode.AUTO
     page.window.width = 1180

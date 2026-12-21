@@ -18,6 +18,7 @@ flet pack main.py -D -y \
   --product-name CoverStudio \
   --bundle-id id.kohisekai.coverstudio \
   -- \
+    --add-data=assets:assets \
     --collect-all=audio_separator \
     --collect-all=faster_whisper \
     --collect-all=ctranslate2 \

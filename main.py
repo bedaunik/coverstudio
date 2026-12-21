@@ -62,7 +62,10 @@ def selftest() -> int:
     def _ui():
         import flet  # noqa: F401
         from cover_studio import ui  # noqa: F401
-        return "ok"
+        base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+        font = os.path.join(base, "assets", "fonts", "NotoSansJP-Regular.ttf")
+        assert os.path.getsize(font) > 1_000_000, "font Jepang tidak ikut terbundel"
+        return "ok, font Jepang ada"
 
     for name, fn in [("pemisah vokal", _sep), ("whisper", _whisper), ("romaji", _romaji),
                      ("ffmpeg", _ffmpeg), ("yt-dlp", _ytdlp), ("ui", _ui)]:
@@ -79,8 +82,12 @@ if __name__ == "__main__":
     if "--selftest" in sys.argv:
         sys.exit(selftest())
 
+    import os
+
     import flet as ft
 
     from cover_studio.ui import main
 
-    ft.run(main)
+    # folder assets (font Jepang); saat dibuild PyInstaller ada di sys._MEIPASS
+    base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    ft.run(main, assets_dir=os.path.join(base, "assets"))
