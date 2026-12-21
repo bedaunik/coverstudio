@@ -3,6 +3,7 @@ flet[all]>=1.1,<2
 
 # Pemisah vokal (model UVR). Ganti [cpu] dengan [gpu] untuk PC ber-GPU NVIDIA.
 audio-separator[cpu]>=0.49
+audioread>=3.0   # dibutuhkan audio-separator, tidak selalu ikut terinstal
 
 # Lirik
 faster-whisper>=1.1

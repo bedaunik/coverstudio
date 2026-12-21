@@ -57,6 +57,17 @@ jobs:
         shell: bash
         run: ls -la dist && du -sh dist/*
 
+      - name: Self-test .exe (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Recurse dist -Filter CoverStudio.exe | Select-Object -First 1
+          $p = Start-Process -FilePath $exe.FullName -ArgumentList "--selftest" -Wait -PassThru
+          $log = Join-Path $exe.DirectoryName "selftest.log"
+          Get-Content $log
+          Remove-Item $log
+          if ($p.ExitCode -ne 0) { throw "Self-test gagal (exit $($p.ExitCode))" }
+
       - uses: actions/upload-artifact@v4
         with:
           name: CoverStudio-${{ runner.os }}
