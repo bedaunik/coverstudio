@@ -11,6 +11,17 @@ on:
         type: choice
         default: windows
         options: [windows, all]
+      release_tag:
+        description: "Isi (mis. v0.1.0) untuk sekalian membuat GitHub Release. Kosongkan = build saja."
+        type: string
+        default: ""
+      prerelease:
+        description: "Tandai sebagai pre-release (beta)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
 
 jobs:
   matrix:
@@ -73,3 +84,30 @@ jobs:
           name: CoverStudio-${{ runner.os }}
           path: dist/
           retention-days: 7
+
+      - name: Zip untuk release
+        if: inputs.release_tag != ''
+        shell: bash
+        run: |
+          cd dist
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            7z a -tzip -mx=5 "../CoverStudio-${RUNNER_OS}.zip" CoverStudio > /dev/null
+          else
+            zip -qry "../CoverStudio-${RUNNER_OS}.zip" .
+          fi
+          ls -la ..
+
+      - name: Upload ke GitHub Release
+        if: inputs.release_tag != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+          PRE: ${{ inputs.prerelease }}
+        run: |
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            flags=""
+            [ "$PRE" = "true" ] && flags="--prerelease"
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "CoverStudio $TAG" --notes-file RELEASE_NOTES.md $flags || true
+          fi
+          gh release upload "$TAG" "CoverStudio-${RUNNER_OS}.zip" --clobber
