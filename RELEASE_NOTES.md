@@ -1,4 +1,4 @@
-**Versi beta pertama.** Aplikasinya sudah lolos uji otomatis di Windows, tapi belum banyak dicoba dengan lagu sungguhan. Kalau menemukan masalah, laporkan di tab [Issues](../../issues).
+**Versi beta pertama.** Aplikasinya sudah lolos uji otomatis di Windows, tapi belum banyak dicoba dengan lagu sungguhan. Kalau menemukan masalah, laporkan di tab [Issues](https://github.com/bedaunik/coverstudio/issues).
 
 ## Fitur
 - Input dari link YouTube atau file audio/video
