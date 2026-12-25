@@ -4,7 +4,7 @@
 
 *(Sebelumnya bernama CoverStudio.)*
 
-📖 **[Baca panduan lengkap](docs/PANDUAN.md)** · ⬇️ **[Download untuk Windows](https://github.com/bedaunik/coverstudio/releases)**
+🌐 **[chikaidolstudio.bedaunik.com](https://chikaidolstudio.bedaunik.com)** · 📖 **[Baca panduan lengkap](docs/PANDUAN.md)** · ⬇️ **[Download untuk Windows](https://github.com/bedaunik/coverstudio/releases)**
 
 Aplikasi desktop (Windows, macOS, Linux) untuk persiapan perform cover lagu:
 
