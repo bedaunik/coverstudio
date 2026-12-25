@@ -1,6 +1,10 @@
+![Chika Idol Studio](docs/img/banner.png)
+
 # Chika Idol Studio
 
 *(Sebelumnya bernama CoverStudio.)*
+
+📖 **[Baca panduan lengkap](docs/PANDUAN.md)** · ⬇️ **[Download untuk Windows](https://github.com/bedaunik/coverstudio/releases)**
 
 Aplikasi desktop (Windows, macOS, Linux) untuk persiapan perform cover lagu:
 
@@ -12,6 +16,10 @@ Aplikasi desktop (Windows, macOS, Linux) untuk persiapan perform cover lagu:
 
 Semua diproses **offline di komputer sendiri**. Internet hanya dipakai untuk link YouTube dan untuk mengunduh model satu kali.
 
+![Cara kerja](docs/img/alur.png)
+
+![Tampilan hasil](docs/img/04_hasil_lirik.png)
+
 ## Cara download & pakai (Windows)
 
 1. Buka halaman **[Releases](../../releases)** dan unduh `ChikaIdolStudio-Windows.zip`.
@@ -19,6 +27,8 @@ Semua diproses **offline di komputer sendiri**. Internet hanya dipakai untuk lin
    Kalau muncul peringatan Windows SmartScreen, klik **More info → Run anyway** (aplikasinya belum ditandatangani secara digital).
 3. Tempel link YouTube atau klik **Pilih file**, pilih model, lalu klik **Proses**.
 4. Pemakaian pertama lebih lama karena model AI diunduh dulu (sekitar 0,5–3 GB, tergantung model yang dipilih). Setelah itu bisa dipakai offline.
+
+Panduan langkah demi langkah dengan gambar ada di **[docs/PANDUAN.md](docs/PANDUAN.md)**.
 
 Kebutuhan minimum: Windows 10/11 64-bit, RAM 8 GB, ruang kosong ±5 GB. GPU NVIDIA membuat proses jauh lebih cepat, tapi tidak wajib.
 

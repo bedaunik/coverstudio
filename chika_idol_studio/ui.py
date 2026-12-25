@@ -53,8 +53,10 @@ def main(page: ft.Page) -> None:
 
     def toast(msg: str, error: bool = False):
         page.show_dialog(ft.SnackBar(
-            ft.Text(msg), bgcolor=ft.Colors.ERROR_CONTAINER if error else None,
-            show_close_icon=True))
+            ft.Text(msg, color=ft.Colors.ON_ERROR_CONTAINER if error else None),
+            bgcolor=ft.Colors.ERROR_CONTAINER if error else None,
+            show_close_icon=True,
+            close_icon_color=ft.Colors.ON_ERROR_CONTAINER if error else None))
 
     # ---------- Input ----------
     source = ft.TextField(
@@ -100,12 +102,12 @@ def main(page: ft.Page) -> None:
     whisper_dd.on_select = refresh_info
 
     pasted = ft.TextField(
-        label="Lirik resmi (bahasa Jepang), satu baris per baris lirik",
-        multiline=True, min_lines=6, max_lines=12, visible=False, text_size=14,
+        hint_text="Tempel lirik bahasa Jepang di sini. Satu baris = satu baris lirik.",
+        multiline=True, min_lines=6, max_lines=12, text_size=15, expand=True,
     )
 
     def mode_changed(_):
-        pasted.visible = mode.value == pipeline.LYRICS_PASTE
+        pasted_card.visible = mode.value == pipeline.LYRICS_PASTE
         whisper_dd.disabled = mode.value == pipeline.LYRICS_NONE
         page.update()
 
@@ -219,6 +221,7 @@ def main(page: ft.Page) -> None:
         except Exception as e:
             log.exception("Proses gagal")
             status.value = f"Gagal: {e}"
+            status.color = ft.Colors.ERROR
             log_btn.visible = True
             toast(f"Gagal: {e}", error=True)
         finally:
@@ -247,6 +250,7 @@ def main(page: ft.Page) -> None:
         state["cancel"].clear()
         result_panel.visible = False
         log_btn.visible = False
+        status.color = None
         log.info("Mulai: sumber=%s, pemisah=%s, whisper=%s, mode=%s", "URL" if src.startswith("http") else "file",
                  sep_dd.value, whisper_dd.value, mode.value)
         set_running(True)
@@ -289,6 +293,9 @@ def main(page: ft.Page) -> None:
             content=ft.Column([ft.Text(title, weight=ft.FontWeight.BOLD), *controls], spacing=10),
         )
 
+    pasted_card = card("Lirik resmi", ft.Row([pasted]))
+    pasted_card.visible = False
+
     page.add(
         ft.Row([
             ft.Text(APP_NAME, size=26, weight=ft.FontWeight.BOLD),
@@ -303,7 +310,7 @@ def main(page: ft.Page) -> None:
             ft.Container(expand=True, content=card("2. Pemisah vokal", sep_dd, sep_info, mp3_cb)),
             ft.Container(expand=True, content=card("3. Lirik", whisper_dd, whisper_info, mode)),
         ], vertical_alignment=ft.CrossAxisAlignment.START),
-        pasted,
+        pasted_card,
         card("4. Simpan ke",
              ft.Row([out_dir, ft.OutlinedButton("Pilih folder", icon=ft.Icons.FOLDER, on_click=pick_out)])),
         ft.Row([run_btn, cancel_btn]),
