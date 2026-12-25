@@ -104,7 +104,7 @@ def run(job: Job, progress: ProgressFn, should_cancel: Callable[[], bool] = lamb
         base = stages["input"]
         p = stage("sep", base)
         p(-1, "Memisahkan vokal dan instrumen… (lagu pertama lebih lama karena model diunduh)")
-        inst, voc = separator.separate(wav, folder, job.separator_key)
+        inst, voc = separator.separate(wav, folder, job.separator_key, lambda m: p(-1, m))
         check()
         if job.export_mp3:
             p(0.95, "Membuat MP3 instrumen…")

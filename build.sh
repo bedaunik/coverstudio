@@ -14,9 +14,9 @@ fi
 pip install -r requirements.txt pyinstaller
 
 flet pack main.py -D -y \
-  --name CoverStudio \
-  --product-name CoverStudio \
-  --bundle-id id.kohisekai.coverstudio \
+  --name ChikaIdolStudio \
+  --product-name "Chika Idol Studio" \
+  --bundle-id id.kohisekai.chikaidolstudio \
   -- \
     --add-data=assets:assets \
     --collect-all=audio_separator \

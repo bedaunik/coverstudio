@@ -1,4 +1,6 @@
-# CoverStudio
+# Chika Idol Studio
+
+*(Sebelumnya bernama CoverStudio.)*
 
 Aplikasi desktop (Windows, macOS, Linux) untuk persiapan perform cover lagu:
 
@@ -12,8 +14,8 @@ Semua diproses **offline di komputer sendiri**. Internet hanya dipakai untuk lin
 
 ## Cara download & pakai (Windows)
 
-1. Buka halaman **[Releases](../../releases)** dan unduh `CoverStudio-Windows.zip`.
-2. Ekstrak zip-nya, lalu buka folder `CoverStudio` dan jalankan **`CoverStudio.exe`**.
+1. Buka halaman **[Releases](../../releases)** dan unduh `ChikaIdolStudio-Windows.zip`.
+2. Ekstrak zip-nya, lalu buka folder `ChikaIdolStudio` dan jalankan **`ChikaIdolStudio.exe`**.
    Kalau muncul peringatan Windows SmartScreen, klik **More info → Run anyway** (aplikasinya belum ditandatangani secara digital).
 3. Tempel link YouTube atau klik **Pilih file**, pilih model, lalu klik **Proses**.
 4. Pemakaian pertama lebih lama karena model AI diunduh dulu (sekitar 0,5–3 GB, tergantung model yang dipilih). Setelah itu bisa dipakai offline.
@@ -47,9 +49,9 @@ Kebutuhan minimum: Windows 10/11 64-bit, RAM 8 GB, ruang kosong ±5 GB. GPU NVID
 GPU NVIDIA dipakai otomatis kalau ada. Tanpa GPU tetap jalan di CPU, hanya lebih lama.
 
 Model disimpan di folder data aplikasi:
-- Windows: `%LOCALAPPDATA%\CoverStudio\models`
-- macOS: `~/Library/Application Support/CoverStudio/models`
-- Linux: `~/.local/share/CoverStudio/models`
+- Windows: `%LOCALAPPDATA%\ChikaIdolStudio\models`
+- macOS: `~/Library/Application Support/ChikaIdolStudio/models`
+- Linux: `~/.local/share/ChikaIdolStudio/models`
 
 ## Menjalankan dari kode (untuk development)
 
@@ -71,9 +73,9 @@ PyInstaller tidak bisa cross-compile, jadi build harus dilakukan di masing-masin
 - **Windows**: jalankan `build.bat`
 - **macOS / Linux**: jalankan `bash build.sh`
 
-Hasilnya ada di folder `dist/CoverStudio`. Folder itulah yang dibagikan (bisa di-zip, atau dibuatkan installer dengan Inno Setup di Windows / `create-dmg` di macOS).
+Hasilnya ada di folder `dist/ChikaIdolStudio`. Folder itulah yang dibagikan (bisa di-zip, atau dibuatkan installer dengan Inno Setup di Windows / `create-dmg` di macOS).
 
-**Build ketiga OS sekaligus tanpa punya ketiga komputernya:** upload proyek ini ke GitHub, buka tab **Actions → Build CoverStudio → Run workflow**. Hasil untuk Windows, macOS, dan Linux bisa diunduh dari halaman run tersebut (workflow ada di `.github/workflows/build.yml`).
+**Build ketiga OS sekaligus tanpa punya ketiga komputernya:** upload proyek ini ke GitHub, buka tab **Actions → Build Chika Idol Studio → Run workflow**. Hasil untuk Windows, macOS, dan Linux bisa diunduh dari halaman run tersebut (workflow ada di `.github/workflows/build.yml`).
 
 ### Versi GPU (NVIDIA)
 
@@ -89,7 +91,7 @@ YouTube sering berubah, sehingga yt-dlp perlu rutin diperbarui. Kalau link YouTu
 
 ```
 main.py                     titik masuk
-cover_studio/
+chika_idol_studio/
   ui.py                     tampilan (Flet)
   pipeline.py               urutan proses + simpan ulang setelah edit
   downloader.py             yt-dlp (+ update binary)
@@ -99,6 +101,7 @@ cover_studio/
   romaji.py                 Jepang -> romaji
   exporters.py              TXT / LRC / SRT
   ffmpeg_setup.py           ffmpeg otomatis di semua OS
+  download_watch.py         progress unduhan model (MB)
   config.py                 daftar model & folder
   settings.py               mengingat pilihan terakhir
 ```
@@ -110,6 +113,13 @@ Menambah model Whisper lain cukup dengan satu baris di `WHISPER_MODELS` (`config
 - Lirik dari AI tidak 100% akurat (tempo cepat, harmoni, ad-lib). Selalu cek sebelum dipakai perform.
 - Kanji dengan bacaan khusus di lagu (mis. 本気 = "maji", 運命 = "sadame") harus dibetulkan manual di kolom romaji.
 - Mengunduh dari YouTube bisa melanggar ToS YouTube. Untuk aplikasi yang dibagikan publik, jadikan upload file sebagai jalur utama.
+
+## Melaporkan masalah
+
+Kalau proses gagal, klik **Buka folder log** di aplikasi, lalu lampirkan file `app.log` saat membuat laporan di tab [Issues](https://github.com/bedaunik/coverstudio/issues). Lokasi log:
+- Windows: `%LOCALAPPDATA%\ChikaIdolStudio\logs\app.log`
+- macOS: `~/Library/Application Support/ChikaIdolStudio/logs/app.log`
+- Linux: `~/.local/share/ChikaIdolStudio/logs/app.log`
 
 ## Lisensi
 

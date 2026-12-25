@@ -5,17 +5,20 @@ import os
 import subprocess
 import sys
 import threading
-import traceback
 from pathlib import Path
+
+import logging
 
 import flet as ft
 
 from . import pipeline, romaji
-from .config import (APP_NAME, DEFAULT_OUTPUT_DIR, DEFAULT_SEPARATOR, DEFAULT_WHISPER,
+from .config import (LOG_DIR, APP_NAME, DEFAULT_OUTPUT_DIR, DEFAULT_SEPARATOR, DEFAULT_WHISPER,
                      SEPARATOR_BY_KEY, SEPARATOR_MODELS, WHISPER_BY_KEY, WHISPER_MODELS)
 from .downloader import current_ytdlp_version, update_ytdlp
 from .settings import load_settings, save_settings
 from .transcriber import detect_device, is_downloaded
+
+log = logging.getLogger("app")
 
 AUDIO_EXT = ["mp3", "wav", "flac", "m4a", "aac", "ogg", "opus", "wma", "mp4", "mkv", "webm", "mov"]
 
@@ -127,7 +130,9 @@ def main(page: ft.Page) -> None:
 
     # ---------- Progress ----------
     bar = ft.ProgressBar(value=0, visible=False)
-    status = ft.Text("")
+    status = ft.Text("", selectable=True)
+    log_btn = ft.TextButton("Buka folder log (untuk laporan bug)", icon=ft.Icons.BUG_REPORT,
+                            visible=False, on_click=lambda _: open_folder(LOG_DIR))
     run_btn = ft.FilledButton("Proses", icon=ft.Icons.PLAY_ARROW)
     cancel_btn = ft.OutlinedButton("Batalkan", icon=ft.Icons.STOP, visible=False)
 
@@ -191,6 +196,8 @@ def main(page: ft.Page) -> None:
 
     def on_progress(frac: float, msg: str):
         bar.value = None if frac < 0 else frac  # None = animasi tak tentu
+        if msg != status.value and not msg.startswith(("Mengunduh", "Menulis lirik…")):
+            log.info(msg)
         status.value = msg
         page.update()
 
@@ -210,8 +217,9 @@ def main(page: ft.Page) -> None:
         except InterruptedError:
             status.value = "Dibatalkan."
         except Exception as e:
-            traceback.print_exc()
+            log.exception("Proses gagal")
             status.value = f"Gagal: {e}"
+            log_btn.visible = True
             toast(f"Gagal: {e}", error=True)
         finally:
             set_running(False)
@@ -238,6 +246,9 @@ def main(page: ft.Page) -> None:
         )
         state["cancel"].clear()
         result_panel.visible = False
+        log_btn.visible = False
+        log.info("Mulai: sumber=%s, pemisah=%s, whisper=%s, mode=%s", "URL" if src.startswith("http") else "file",
+                 sep_dd.value, whisper_dd.value, mode.value)
         set_running(True)
         on_progress(0, "Memulai…")
         page.run_thread(worker, job)
@@ -298,6 +309,7 @@ def main(page: ft.Page) -> None:
         ft.Row([run_btn, cancel_btn]),
         bar,
         status,
+        log_btn,
         result_panel,
     )
     mode_changed(None)

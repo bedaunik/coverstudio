@@ -56,13 +56,16 @@ def load_model(model_key: str, progress: ProgressFn | None = None):
     if model_key in _loaded:
         return _loaded[model_key]
     opt = WHISPER_BY_KEY[model_key]
-    if progress:
-        note = "Memuat" if is_downloaded(model_key) else f"Mengunduh ({opt.size_note}, sekali saja)"
-        progress(-1, f"{note} model Whisper: {opt.label}…")
+    from .download_watch import watch_download
+
+    downloaded = is_downloaded(model_key)
+    report = (lambda msg: progress(-1, msg)) if progress else (lambda msg: None)
+    report(f"{'Memuat' if downloaded else 'Menyiapkan unduhan'} model Whisper: {opt.label}…")
     device, compute = detect_device()
-    cpu_threads = 0  # 0 = otomatis
-    model = WhisperModel(opt.repo, device=device, compute_type=compute,
-                         download_root=str(WHISPER_MODELS_DIR), cpu_threads=cpu_threads)
+    with watch_download(WHISPER_MODELS_DIR, f"model Whisper {opt.label}", report,
+                        None if downloaded else opt.download_mb):
+        model = WhisperModel(opt.repo, device=device, compute_type=compute,
+                             download_root=str(WHISPER_MODELS_DIR), cpu_threads=0)
     _loaded.clear()  # satu model di RAM
     _loaded[model_key] = model
     return model

@@ -11,8 +11,8 @@ pip install torch --index-url https://download.pytorch.org/whl/cpu || exit /b 1
 pip install -r requirements.txt pyinstaller || exit /b 1
 
 flet pack main.py -D -y ^
-  --name CoverStudio ^
-  --product-name CoverStudio ^
+  --name ChikaIdolStudio ^
+  --product-name "Chika Idol Studio" ^
   -- ^
     --add-data=assets:assets ^
     --collect-all=audio_separator ^

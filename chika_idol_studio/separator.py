@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
+from typing import Callable
 
 from .config import SEPARATOR_BY_KEY, SEPARATOR_MODELS_DIR
 from .ffmpeg_setup import ensure_ffmpeg
@@ -10,7 +11,8 @@ from .ffmpeg_setup import ensure_ffmpeg
 _cache: dict[str, object] = {}  # model yang sudah dimuat, supaya lagu berikutnya lebih cepat
 
 
-def separate(wav: Path, out_dir: Path, model_key: str) -> tuple[Path, Path]:
+def separate(wav: Path, out_dir: Path, model_key: str,
+             report: Callable[[str], None] = lambda msg: None) -> tuple[Path, Path]:
     """Mengembalikan (instrumental.wav, vocals.wav)."""
     ensure_ffmpeg()
     from audio_separator.separator import Separator  # import berat, ditunda
@@ -25,8 +27,15 @@ def separate(wav: Path, out_dir: Path, model_key: str) -> tuple[Path, Path]:
             model_file_dir=str(SEPARATOR_MODELS_DIR),
             output_dir=str(out_dir),
             output_format="WAV",
+            use_soundfile=True,  # tulis WAV langsung, tanpa memanggil ffmpeg (tanpa jendela konsol berkedip)
         )
-        sep.load_model(model_filename=option.filename)  # unduh otomatis saat pertama
+        from .download_watch import watch_download
+
+        need_download = not (SEPARATOR_MODELS_DIR / option.filename).exists()
+        with watch_download(SEPARATOR_MODELS_DIR, "model pemisah vokal", report,
+                            option.download_mb if need_download else None):
+            sep.load_model(model_filename=option.filename)  # unduh otomatis saat pertama
+        report("Memisahkan vokal dan instrumen…")
         _cache.clear()  # simpan satu model saja agar RAM tidak penuh
         _cache[option.filename] = sep
     else:

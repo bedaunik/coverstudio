@@ -1,7 +1,7 @@
-# Build CoverStudio di GitHub.
-# Tab Actions -> "Build CoverStudio" -> Run workflow -> pilih OS.
+# Build Chika Idol Studio di GitHub.
+# Tab Actions -> "Build Chika Idol Studio" -> Run workflow -> pilih OS.
 # Default: Windows saja (hemat kuota Actions).
-name: Build CoverStudio
+name: Build Chika Idol Studio
 
 on:
   workflow_dispatch:
@@ -72,7 +72,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $exe = Get-ChildItem -Recurse dist -Filter CoverStudio.exe | Select-Object -First 1
+          $exe = Get-ChildItem -Recurse dist -Filter ChikaIdolStudio.exe | Select-Object -First 1
           $p = Start-Process -FilePath $exe.FullName -ArgumentList "--selftest" -Wait -PassThru
           $log = Join-Path $exe.DirectoryName "selftest.log"
           Get-Content $log
@@ -81,7 +81,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: CoverStudio-${{ runner.os }}
+          name: ChikaIdolStudio-${{ runner.os }}
           path: dist/
           retention-days: 7
 
@@ -91,9 +91,9 @@ jobs:
         run: |
           cd dist
           if [ "$RUNNER_OS" = "Windows" ]; then
-            7z a -tzip -mx=5 "../CoverStudio-${RUNNER_OS}.zip" CoverStudio > /dev/null
+            7z a -tzip -mx=5 "../ChikaIdolStudio-${RUNNER_OS}.zip" ChikaIdolStudio > /dev/null
           else
-            zip -qry "../CoverStudio-${RUNNER_OS}.zip" .
+            zip -qry "../ChikaIdolStudio-${RUNNER_OS}.zip" .
           fi
           ls -la ..
 
@@ -108,6 +108,6 @@ jobs:
           if ! gh release view "$TAG" > /dev/null 2>&1; then
             flags=""
             [ "$PRE" = "true" ] && flags="--prerelease"
-            gh release create "$TAG" --target "$GITHUB_SHA" --title "CoverStudio $TAG" --notes-file RELEASE_NOTES.md $flags || true
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "Chika Idol Studio $TAG" --notes-file RELEASE_NOTES.md $flags || true
           fi
-          gh release upload "$TAG" "CoverStudio-${RUNNER_OS}.zip" --clobber
+          gh release upload "$TAG" "ChikaIdolStudio-${RUNNER_OS}.zip" --clobber
